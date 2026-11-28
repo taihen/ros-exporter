@@ -1,23 +1,27 @@
 name: Test
+
 on:
   push:
     branches: [main, develop]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: 'go.mod'
-          cache: true
-      - name: Install dependencies
-        run: go mod download
-      - name: Build
-        run: go build -v ./...
-      - name: Test
-        run: go test -v ./...
+    name: test
+    uses: taihen/.github/.github/workflows/go-ci.yml@v1
+    with:
+      # Same steps as before the migration: build, then `go test -v ./...`
+      # (no -race). tidy/gofmt/vet/lint stay off because this repo never ran
+      # them; the standalone `go mod download` step is dropped because
+      # setup-go's module cache covers it. See taihen/.github README for the
+      # input contract; to request changes or report failures, open an issue
+      # on taihen/.github.
+      test-args: "-v ./..."
+      mod-tidy: false
+      gofmt: false
+      vet: false
+      build: true
